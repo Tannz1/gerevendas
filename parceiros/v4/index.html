@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/precos.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:'Sora','Segoe UI',sans-serif;color:#231c20;background:#ffffff;line-height:1.5}
@@ -48,23 +49,6 @@ h2{margin:10px 0 0;font-size:clamp(26px,3.4vw,38px);line-height:1.15;font-weight
 .rows li{display:flex;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #ebe3e3;font-size:15px}
 .card.v4 .rows li{border-color:rgba(255,255,255,.12)}
 .rows b{font-weight:700;white-space:nowrap}
-.periods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;margin-top:32px;border:1px solid #ebe3e3;border-radius:18px;background:#f7f3f2;max-width:680px}
-.periods button{border:0;border-radius:12px;background:transparent;color:#5b4f55;font:700 14px 'Sora','Segoe UI',sans-serif;min-height:56px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.periods button small{font-size:10.5px;font-weight:600;opacity:.85}
-.periods button[aria-selected="true"]{background:linear-gradient(115deg,#ea382a,#c62c1d);color:#ffffff;box-shadow:0 8px 22px -9px rgba(214,50,33,.65)}
-.periods button:focus-visible{outline:2px solid #231c20;outline-offset:2px}
-.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
-.seats{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
-.seats span{font-size:12px;font-weight:700;color:#76666c;letter-spacing:.04em;text-transform:uppercase;margin-right:4px}
-.seats button{border:1px solid #ebe3e3;background:#fff;color:#5b4f55;min-height:40px;padding:0 16px;border-radius:999px;font:700 13.5px 'Sora','Segoe UI',sans-serif;cursor:pointer}
-.seats button[aria-pressed="true"]{background:#231c20;border-color:#231c20;color:#fff}
-.seats button:focus-visible{outline:2px solid #d63221;outline-offset:2px}
-.plan .price{font-size:36px}
-.from{margin:10px 0 0;font-size:13px;color:#8c7a7f}
-.card.v4 .from{color:#d9c9c5}
-.plan .price{margin-top:4px}
-.total{margin:4px 0 0;font-size:13px;color:#6b5d62;min-height:20px}
-.card.v4 .total{color:#d9c9c5}
 .note{margin:14px 0 0;font-size:14px;line-height:1.6;color:#6b5d62}
 .scope{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:32px}
 .scope .card h3{color:#231c20;font-size:17px}
@@ -81,9 +65,8 @@ h2{margin:10px 0 0;font-size:clamp(26px,3.4vw,38px);line-height:1.15;font-weight
 footer{margin-top:96px;padding:36px 0;background:#120a0c;color:#bfaea9;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
 footer a{color:#ffb5a6;text-decoration:none}
-@media (max-width:1060px){.plans{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:860px){.scope,.form-wrap{grid-template-columns:1fr}.periods{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr 1fr}.wrap{padding:0 20px}.hero{padding-top:48px;padding-bottom:64px}}
-@media (max-width:520px){.plans{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.price{font-size:38px}}
+@media (max-width:860px){.scope,.form-wrap{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.wrap{padding:0 20px}.hero{padding-top:48px;padding-bottom:64px}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}.price{font-size:38px}}
 </style>
 </head>
 <body>
@@ -98,7 +81,7 @@ footer a{color:#ffb5a6;text-decoration:none}
 <div class="wrap hero">
 <span class="pill">Parceria V4 Company</span>
 <h1>Gere Vendas CRM para <span class="grad">clientes V4</span></h1>
-<p>Organize seus leads, acompanhe o funil e dê visibilidade à sua equipe comercial. Clientes V4 têm <b style="color:#ffffff">preço de parceiro</b> em qualquer plano do Gere Vendas, a partir de <b style="color:#ffffff">R$ 640/mês</b> no plano de 12 meses.</p>
+<p>Organize seus leads, acompanhe o funil e dê visibilidade à sua equipe comercial. Clientes V4 têm <b style="color:#ffffff">preço de parceiro</b> no Só CRM e no CRM + SDRA, a partir de <b style="color:#ffffff">R$ 263,20/mês</b> na contratação anual.</p>
 <div class="ctas">
 <a class="btn btn-primary" href="#ativar">Ativar condição V4</a>
 <a class="btn btn-glass" href="#precos">Comparar preços</a>
@@ -111,61 +94,9 @@ footer a{color:#ffb5a6;text-decoration:none}
 <div class="wrap">
 <span class="eyebrow">Preços</span>
 <h2>Os mesmos planos, com preço de parceiro V4</h2>
-<p class="lead">Clientes de uma unidade V4 participante pagam menos em qualquer plano e período. Compare com o preço normal ao lado de cada valor.</p>
-<div class="periods" role="tablist" aria-label="Período de pagamento">
-<button type="button" role="tab" data-months="1" aria-selected="true">Mensal</button>
-<button type="button" role="tab" data-months="3" aria-selected="false">3 meses<small>10% off</small></button>
-<button type="button" role="tab" data-months="6" aria-selected="false">6 meses<small>15% off</small></button>
-<button type="button" role="tab" data-months="12" aria-selected="false">12 meses<small>20% off</small></button>
-</div>
-<div class="seats" role="group" aria-label="Usuários do plano"><span>Usuários</span><button type="button" data-seats-pick="3" aria-pressed="true">3 usuários</button><button type="button" data-seats-pick="6" aria-pressed="false">6 usuários</button><button type="button" data-seats-pick="10" aria-pressed="false">10 usuários</button></div>
-<div class="plans" aria-live="polite">
-<div class="card plan" data-plan="500">
-<h3>Essencial</h3>
-<p class="from">Cliente direto: <s data-normal>R$ 0</s>/mês</p>
-<p class="price">R$ <span data-price>0</span><small>/mês</small></p>
-<p class="total" data-total>Cobrança mensal.</p>
-<ul class="rows">
-<li><span>Usuários</span><b data-seats>Até 3</b></li>
-<li><span>Leads por mês</span><b>até 500</b></li>
-<li><span>Agente SDR com IA</span><b>Incluso</b></li>
-</ul>
-</div>
-<div class="card plan" data-plan="1000">
-<h3>Crescimento</h3>
-<p class="from">Cliente direto: <s data-normal>R$ 0</s>/mês</p>
-<p class="price">R$ <span data-price>0</span><small>/mês</small></p>
-<p class="total" data-total>Cobrança mensal.</p>
-<ul class="rows">
-<li><span>Usuários</span><b data-seats>Até 3</b></li>
-<li><span>Leads por mês</span><b>até 1.000</b></li>
-<li><span>Agente SDR com IA</span><b>Incluso</b></li>
-</ul>
-</div>
-<div class="card plan v4" data-plan="1500">
-<h3>Performance</h3>
-<p class="from">Cliente direto: <s data-normal>R$ 0</s>/mês</p>
-<p class="price">R$ <span data-price>0</span><small>/mês</small></p>
-<p class="total" data-total>Cobrança mensal.</p>
-<ul class="rows">
-<li><span>Usuários</span><b data-seats>Até 3</b></li>
-<li><span>Leads por mês</span><b>até 1.500</b></li>
-<li><span>Agente SDR com IA</span><b>Incluso</b></li>
-</ul>
-</div>
-<div class="card plan" data-plan="2500">
-<h3>Empresarial</h3>
-<p class="from">Cliente direto: <s data-normal>R$ 0</s>/mês</p>
-<p class="price">R$ <span data-price>0</span><small>/mês</small></p>
-<p class="total" data-total>Cobrança mensal.</p>
-<ul class="rows">
-<li><span>Usuários</span><b data-seats>Até 3</b></li>
-<li><span>Leads por mês</span><b>até 2.500</b></li>
-<li><span>Agente SDR com IA</span><b>Incluso</b></li>
-</ul>
-</div>
-</div>
-<p class="note">Acima de 2.500 leads por mês, sob consulta. Atendimento por IA e uso do WhatsApp inclusos na faixa contratada. Implantação a partir de R$ 990, sem desconto por período, conforme o tamanho da operação de cada cliente. Se o Growth Class da V4 já incluir a implantação do CRM, o Gere Vendas cobra só a licença. Ninguém paga duas vezes pelo mesmo setup.</p>
+<p class="lead">Clientes de uma unidade V4 participante pagam menos em qualquer plano e período. Escolha o produto, a equipe e o período; para comparar, troque para contratação direta.</p>
+<div id="gv-precos" style="margin-top:32px"><p class="note">Só CRM a partir de R$ 329,00/mês para clientes V4.</p></div>
+<p class="note">Implantação a partir de R$ 990, conforme o tamanho da operação de cada cliente. Se o Growth Class da V4 já incluir a implantação do CRM, o Gere Vendas cobra só a licença. Ninguém paga duas vezes pelo mesmo setup.</p>
 </div>
 </section>
 
@@ -177,7 +108,7 @@ footer a{color:#ffb5a6;text-decoration:none}
 <div class="card"><h3>Licença do CRM</h3><p>Uma conta por empresa, com 3, 6 ou 10 usuários conforme o plano, gestão de leads e oportunidades, funil comercial, tarefas e acompanhamento das vendas.</p></div>
 <div class="card"><h3>Implantação a partir de R$ 990</h3><p>Configuração de um funil comercial, cadastro da equipe, importação de uma base em planilha e um treinamento de até 60 minutos. O valor final depende da operação de cada cliente.</p></div>
 <div class="card"><h3>Suporte</h3><p>Ajuda com dúvidas de uso e problemas da plataforma.</p></div>
-<div class="card"><h3>Serviços adicionais</h3><p>Integrações personalizadas, automações sob medida e consultoria comercial, com orçamento próprio.</p></div>
+<div class="card"><h3>Serviços adicionais</h3><p>Integrações personalizadas, automações sob medida e consultoria comercial, com orçamento próprio. O agente SDR com IA vem no plano CRM + SDRA.</p></div>
 </div>
 </div>
 </section>
@@ -224,31 +155,9 @@ footer a{color:#ffb5a6;text-decoration:none}
 </footer>
 
 
+<script src="/assets/precos.js"></script>
 <script>
-(function () {
-  // Mensalidade (R$) por faixa de leads/mês e usuários. 3, 6 e 12 meses com 10%, 15% e 20% de desconto.
-  var V4 = { 500: { 3: 800, 6: 890, 10: 1020 }, 1000: { 3: 1090, 6: 1180, 10: 1310 }, 1500: { 3: 1390, 6: 1480, 10: 1610 }, 2500: { 3: 1990, 6: 2080, 10: 2210 } };
-  var DIRETO = { 500: { 3: 990, 6: 1100, 10: 1240 }, 1000: { 3: 1290, 6: 1400, 10: 1540 }, 1500: { 3: 1590, 6: 1700, 10: 1840 }, 2500: { 3: 2290, 6: 2400, 10: 2540 } };
-  var DESCONTO = { 1: 0, 3: 10, 6: 15, 12: 20 };
-  var meses = 1, usuarios = 3;
-  function comDesconto(valor, m) { return Math.round(valor * (100 - DESCONTO[m])) / 100; }
-  function reais(n) { return n.toLocaleString('pt-BR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
-  function aplicar() {
-    document.querySelectorAll('.periods button').forEach(function (b) { b.setAttribute('aria-selected', String(Number(b.dataset.months) === meses)); });
-    document.querySelectorAll('[data-seats-pick]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.seatsPick) === usuarios)); });
-    document.querySelectorAll('.plan').forEach(function (card) {
-      var faixa = card.dataset.plan;
-      var mes = comDesconto(V4[faixa][usuarios], meses);
-      card.querySelector('[data-price]').textContent = reais(mes);
-      card.querySelector('[data-normal]').textContent = 'R$ ' + reais(comDesconto(DIRETO[faixa][usuarios], meses));
-      card.querySelector('[data-seats]').textContent = 'Até ' + usuarios;
-      card.querySelector('[data-total]').textContent = meses === 1 ? 'Cobrança mensal.' : 'R$ ' + reais(Math.round(mes * meses * 100) / 100) + ' no período de ' + meses + ' meses.';
-    });
-  }
-  document.querySelectorAll('[data-seats-pick]').forEach(function (b) { b.addEventListener('click', function () { usuarios = Number(b.dataset.seatsPick); aplicar(); }); });
-  document.querySelectorAll('.periods button').forEach(function (b) { b.addEventListener('click', function () { meses = Number(b.dataset.months); aplicar(); }); });
-  aplicar();
-})();
+window.GVPrecos && window.GVPrecos.montar(document.getElementById('gv-precos'), { tipo: 'v4', urls: { v4: '#ativar', comecar: '/#precos', vendas: 'https://wa.me/5547992230135' } });
 </script>
 </body>
 </html>
