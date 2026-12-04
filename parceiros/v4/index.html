@@ -53,7 +53,13 @@ h2{margin:10px 0 0;font-size:clamp(26px,3.4vw,38px);line-height:1.15;font-weight
 .periods button small{font-size:10.5px;font-weight:600;opacity:.85}
 .periods button[aria-selected="true"]{background:linear-gradient(115deg,#ea382a,#c62c1d);color:#ffffff;box-shadow:0 8px 22px -9px rgba(214,50,33,.65)}
 .periods button:focus-visible{outline:2px solid #231c20;outline-offset:2px}
-.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:24px}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.seats{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.seats span{font-size:12px;font-weight:700;color:#76666c;letter-spacing:.04em;text-transform:uppercase;margin-right:4px}
+.seats button{border:1px solid #ebe3e3;background:#fff;color:#5b4f55;min-height:40px;padding:0 16px;border-radius:999px;font:700 13.5px 'Sora','Segoe UI',sans-serif;cursor:pointer}
+.seats button[aria-pressed="true"]{background:#231c20;border-color:#231c20;color:#fff}
+.seats button:focus-visible{outline:2px solid #d63221;outline-offset:2px}
+.plan .price{font-size:36px}
 .from{margin:10px 0 0;font-size:13px;color:#8c7a7f}
 .card.v4 .from{color:#d9c9c5}
 .plan .price{margin-top:4px}
@@ -75,8 +81,9 @@ h2{margin:10px 0 0;font-size:clamp(26px,3.4vw,38px);line-height:1.15;font-weight
 footer{margin-top:96px;padding:36px 0;background:#120a0c;color:#bfaea9;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
 footer a{color:#ffb5a6;text-decoration:none}
-@media (max-width:860px){.plans,.scope,.form-wrap{grid-template-columns:1fr}.periods{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr 1fr}.wrap{padding:0 20px}.hero{padding-top:48px;padding-bottom:64px}}
-@media (max-width:520px){.steps{grid-template-columns:1fr}.price{font-size:38px}}
+@media (max-width:1060px){.plans{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:860px){.scope,.form-wrap{grid-template-columns:1fr}.periods{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr 1fr}.wrap{padding:0 20px}.hero{padding-top:48px;padding-bottom:64px}}
+@media (max-width:520px){.plans{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.price{font-size:38px}}
 </style>
 </head>
 <body>
@@ -91,7 +98,7 @@ footer a{color:#ffb5a6;text-decoration:none}
 <div class="wrap hero">
 <span class="pill">Parceria V4 Company</span>
 <h1>Gere Vendas CRM para <span class="grad">clientes V4</span></h1>
-<p>Organize seus leads, acompanhe o funil e dê visibilidade à sua equipe comercial. Clientes V4 têm <b style="color:#ffffff">preço de parceiro</b> em qualquer plano do Gere Vendas, a partir de <b style="color:#ffffff">R$ 379/mês</b>.</p>
+<p>Organize seus leads, acompanhe o funil e dê visibilidade à sua equipe comercial. Clientes V4 têm <b style="color:#ffffff">preço de parceiro</b> em qualquer plano do Gere Vendas, a partir de <b style="color:#ffffff">R$ 640/mês</b> no plano de 12 meses.</p>
 <div class="ctas">
 <a class="btn btn-primary" href="#ativar">Ativar condição V4</a>
 <a class="btn btn-glass" href="#precos">Comparar preços</a>
@@ -111,42 +118,54 @@ footer a{color:#ffb5a6;text-decoration:none}
 <button type="button" role="tab" data-months="6" aria-selected="false">6 meses<small>15% off</small></button>
 <button type="button" role="tab" data-months="12" aria-selected="false">12 meses<small>20% off</small></button>
 </div>
+<div class="seats" role="group" aria-label="Usuários do plano"><span>Usuários</span><button type="button" data-seats-pick="3" aria-pressed="true">3 usuários</button><button type="button" data-seats-pick="6" aria-pressed="false">6 usuários</button><button type="button" data-seats-pick="10" aria-pressed="false">10 usuários</button></div>
 <div class="plans" aria-live="polite">
-<div class="card plan" data-plan="essencial">
+<div class="card plan" data-plan="500">
 <h3>Essencial</h3>
-<p class="from">Normal: <s data-normal>R$ 449</s>/mês</p>
-<p class="price">R$ <span data-price>379</span><small>/mês</small></p>
+<p class="from">Cliente direto: <s data-normal>R$ 0</s>/mês</p>
+<p class="price">R$ <span data-price>0</span><small>/mês</small></p>
 <p class="total" data-total>Cobrança mensal.</p>
 <ul class="rows">
-<li><span>Usuários</span><b>Até 3</b></li>
-<li><span>Leads no pipeline</span><b>6.000</b></li>
-<li><span>Agente SDR com IA</span><b>Não incluso</b></li>
+<li><span>Usuários</span><b data-seats>Até 3</b></li>
+<li><span>Leads por mês</span><b>até 500</b></li>
+<li><span>Agente SDR com IA</span><b>Incluso</b></li>
 </ul>
 </div>
-<div class="card plan v4" data-plan="crescimento">
+<div class="card plan" data-plan="1000">
 <h3>Crescimento</h3>
-<p class="from">Normal: <s data-normal>R$ 699</s>/mês</p>
-<p class="price">R$ <span data-price>589</span><small>/mês</small></p>
+<p class="from">Cliente direto: <s data-normal>R$ 0</s>/mês</p>
+<p class="price">R$ <span data-price>0</span><small>/mês</small></p>
 <p class="total" data-total>Cobrança mensal.</p>
 <ul class="rows">
-<li><span>Usuários</span><b>Até 6</b></li>
-<li><span>Leads no pipeline</span><b>12.000</b></li>
-<li><span>IA atende</span><b>até 1.000 leads/mês</b></li>
+<li><span>Usuários</span><b data-seats>Até 3</b></li>
+<li><span>Leads por mês</span><b>até 1.000</b></li>
+<li><span>Agente SDR com IA</span><b>Incluso</b></li>
 </ul>
 </div>
-<div class="card plan" data-plan="performance">
+<div class="card plan v4" data-plan="1500">
 <h3>Performance</h3>
-<p class="from">Normal: <s data-normal>R$ 1.299</s>/mês</p>
-<p class="price">R$ <span data-price>999</span><small>/mês</small></p>
+<p class="from">Cliente direto: <s data-normal>R$ 0</s>/mês</p>
+<p class="price">R$ <span data-price>0</span><small>/mês</small></p>
 <p class="total" data-total>Cobrança mensal.</p>
 <ul class="rows">
-<li><span>Usuários</span><b>Até 10</b></li>
-<li><span>Leads no pipeline</span><b>25.000</b></li>
-<li><span>IA atende</span><b>até 2.500 leads/mês</b></li>
+<li><span>Usuários</span><b data-seats>Até 3</b></li>
+<li><span>Leads por mês</span><b>até 1.500</b></li>
+<li><span>Agente SDR com IA</span><b>Incluso</b></li>
+</ul>
+</div>
+<div class="card plan" data-plan="2500">
+<h3>Empresarial</h3>
+<p class="from">Cliente direto: <s data-normal>R$ 0</s>/mês</p>
+<p class="price">R$ <span data-price>0</span><small>/mês</small></p>
+<p class="total" data-total>Cobrança mensal.</p>
+<ul class="rows">
+<li><span>Usuários</span><b data-seats>Até 3</b></li>
+<li><span>Leads por mês</span><b>até 2.500</b></li>
+<li><span>Agente SDR com IA</span><b>Incluso</b></li>
 </ul>
 </div>
 </div>
-<p class="note">Implantação a partir de R$ 990, conforme o tamanho da operação de cada cliente. Se o Growth Class da V4 já incluir a implantação do CRM, o Gere Vendas cobra só a licença. Ninguém paga duas vezes pelo mesmo setup.</p>
+<p class="note">Acima de 2.500 leads por mês, sob consulta. Atendimento por IA e uso do WhatsApp inclusos na faixa contratada. Implantação a partir de R$ 990, sem desconto por período, conforme o tamanho da operação de cada cliente. Se o Growth Class da V4 já incluir a implantação do CRM, o Gere Vendas cobra só a licença. Ninguém paga duas vezes pelo mesmo setup.</p>
 </div>
 </section>
 
@@ -158,7 +177,7 @@ footer a{color:#ffb5a6;text-decoration:none}
 <div class="card"><h3>Licença do CRM</h3><p>Uma conta por empresa, com 3, 6 ou 10 usuários conforme o plano, gestão de leads e oportunidades, funil comercial, tarefas e acompanhamento das vendas.</p></div>
 <div class="card"><h3>Implantação a partir de R$ 990</h3><p>Configuração de um funil comercial, cadastro da equipe, importação de uma base em planilha e um treinamento de até 60 minutos. O valor final depende da operação de cada cliente.</p></div>
 <div class="card"><h3>Suporte</h3><p>Ajuda com dúvidas de uso e problemas da plataforma.</p></div>
-<div class="card"><h3>Serviços adicionais</h3><p>SDR com IA, integrações personalizadas, automações sob medida e consultoria comercial, com orçamento próprio.</p></div>
+<div class="card"><h3>Serviços adicionais</h3><p>Integrações personalizadas, automações sob medida e consultoria comercial, com orçamento próprio.</p></div>
 </div>
 </div>
 </section>
@@ -207,23 +226,28 @@ footer a{color:#ffb5a6;text-decoration:none}
 
 <script>
 (function () {
-  // preço mensal equivalente por período (R$). V4: 10%, 15% e 20% sobre R$ 379 / 589 / 999.
-  // Normal (LP principal): 5%, 10% e 20% sobre R$ 449 / 699 / 1.299. Arredondado para baixo.
-  var V4 = { essencial: { 1: 379, 3: 341, 6: 322, 12: 303 }, crescimento: { 1: 589, 3: 530, 6: 500, 12: 471 }, performance: { 1: 999, 3: 899, 6: 849, 12: 799 } };
-  var NORMAL = { essencial: { 1: 449, 3: 426, 6: 404, 12: 359 }, crescimento: { 1: 699, 3: 664, 6: 629, 12: 559 }, performance: { 1: 1299, 3: 1234, 6: 1169, 12: 1039 } };
-  function reais(n) { return n.toLocaleString('pt-BR'); }
-  function aplicar(meses) {
+  // Mensalidade (R$) por faixa de leads/mês e usuários. 3, 6 e 12 meses com 10%, 15% e 20% de desconto.
+  var V4 = { 500: { 3: 800, 6: 890, 10: 1020 }, 1000: { 3: 1090, 6: 1180, 10: 1310 }, 1500: { 3: 1390, 6: 1480, 10: 1610 }, 2500: { 3: 1990, 6: 2080, 10: 2210 } };
+  var DIRETO = { 500: { 3: 990, 6: 1100, 10: 1240 }, 1000: { 3: 1290, 6: 1400, 10: 1540 }, 1500: { 3: 1590, 6: 1700, 10: 1840 }, 2500: { 3: 2290, 6: 2400, 10: 2540 } };
+  var DESCONTO = { 1: 0, 3: 10, 6: 15, 12: 20 };
+  var meses = 1, usuarios = 3;
+  function comDesconto(valor, m) { return Math.round(valor * (100 - DESCONTO[m])) / 100; }
+  function reais(n) { return n.toLocaleString('pt-BR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function aplicar() {
     document.querySelectorAll('.periods button').forEach(function (b) { b.setAttribute('aria-selected', String(Number(b.dataset.months) === meses)); });
+    document.querySelectorAll('[data-seats-pick]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.seatsPick) === usuarios)); });
     document.querySelectorAll('.plan').forEach(function (card) {
-      var plano = card.dataset.plan;
-      var mes = V4[plano][meses];
+      var faixa = card.dataset.plan;
+      var mes = comDesconto(V4[faixa][usuarios], meses);
       card.querySelector('[data-price]').textContent = reais(mes);
-      card.querySelector('[data-normal]').textContent = 'R$ ' + reais(NORMAL[plano][meses]);
-      card.querySelector('[data-total]').textContent = meses === 1 ? 'Cobrança mensal.' : 'R$ ' + reais(mes * meses) + ' no período de ' + meses + ' meses.';
+      card.querySelector('[data-normal]').textContent = 'R$ ' + reais(comDesconto(DIRETO[faixa][usuarios], meses));
+      card.querySelector('[data-seats]').textContent = 'Até ' + usuarios;
+      card.querySelector('[data-total]').textContent = meses === 1 ? 'Cobrança mensal.' : 'R$ ' + reais(Math.round(mes * meses * 100) / 100) + ' no período de ' + meses + ' meses.';
     });
   }
-  document.querySelectorAll('.periods button').forEach(function (b) { b.addEventListener('click', function () { aplicar(Number(b.dataset.months)); }); });
-  aplicar(1);
+  document.querySelectorAll('[data-seats-pick]').forEach(function (b) { b.addEventListener('click', function () { usuarios = Number(b.dataset.seatsPick); aplicar(); }); });
+  document.querySelectorAll('.periods button').forEach(function (b) { b.addEventListener('click', function () { meses = Number(b.dataset.months); aplicar(); }); });
+  aplicar();
 })();
 </script>
 </body>

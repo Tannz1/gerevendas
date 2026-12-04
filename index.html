@@ -74,7 +74,7 @@ a{color:#431b20}a:hover{color:#d63221}
 .gv-billing-tab[aria-selected="true"]{color:#fff}
 .gv-billing-tab small{font-size:10px;font-weight:600;opacity:.85}
 .gv-billing-tab:focus-visible{outline:2px solid #231c20;outline-offset:2px}
-.gv-billing-caption{text-align:center;font-size:12px;line-height:1.6;color:#76666c;margin:14px 0 0;min-height:38px}
+.gv-seats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0 0}.gv-seats-label{width:100%;text-align:center;font-size:12px;font-weight:700;color:#76666c;letter-spacing:.04em;text-transform:uppercase}.gv-seat{border:1px solid #ebe3e3;background:#fff;color:#5b4f55;min-height:40px;padding:0 16px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.gv-seat[aria-pressed="true"]{background:#231c20;border-color:#231c20;color:#fff}.gv-seat:focus-visible{outline:2px solid #d63221;outline-offset:2px}.gv-billing-caption{text-align:center;font-size:12px;line-height:1.6;color:#76666c;margin:14px 0 0;min-height:38px}
 .gv-plan-total{font-size:12px;line-height:1.6;opacity:.78;min-height:38px;margin:2px 0 4px}
 .gv-plan-saving{display:block;font-weight:700;color:#c32c1d}
 .gv-plan-saving-dark{color:#ffb5a6}
@@ -581,12 +581,17 @@ a{color:#431b20}a:hover{color:#d63221}
 <h2 style="margin: 14px 0 0; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.08; letter-spacing: -0.045em; font-weight: 700">Um plano para cada fase da sua equipe</h2>
 </div>
 <p style="margin: 18px auto 52px; text-align: center; font-size: 17px; line-height: 1.6; color: #5b4f55; max-width: 620px">Todos os recursos do CRM em todos os planos. Você escolhe pelo tamanho da equipe e pelo volume de leads.</p>
-<div data-dyn data-pricing-period="{{billingMonths}}">
+<div data-dyn data-pricing-period="{{pricingKey}}">
 <div class="gv-billing-wrap">
 <div class="gv-billing-tabs" role="tablist" aria-label="Período do plano" onTouchStart="{{billingTouchStart}}" onTouchEnd="{{billingTouchEnd}}">
 <span class="gv-billing-indicator" aria-hidden="true" style="{{billingIndicator}}"></span>
 <sc-for list="{{billingOptions}}" as="b">
 <button type="button" role="tab" class="gv-billing-tab" id="{{b.id}}" aria-selected="{{b.selected}}" aria-controls="gv-pricing-panel" tabindex="{{b.tabIndex}}" onClick="{{b.pick}}" onKeyDown="{{b.keydown}}">{{b.label}}<small>{{b.badge}}</small></button>
+</sc-for>
+</div>
+<div class="gv-seats" role="group" aria-label="Usuários do plano"><span class="gv-seats-label">Usuários</span>
+<sc-for list="{{seatOptions}}" as="u">
+<button type="button" class="gv-seat" aria-pressed="{{u.pressed}}" onClick="{{u.pick}}">{{u.label}}</button>
 </sc-for>
 </div>
 <p class="gv-billing-caption">{{billingCaption}}</p>
@@ -597,7 +602,7 @@ a{color:#431b20}a:hover{color:#d63221}
 <sc-if value="{{p.popular}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -13px; left: 24px; background: linear-gradient(90deg, #ff6a55, #d63221); color: #ffffff; border-radius: 999px; padding: 4px 12px; font-size: 11.5px; font-weight: 700; box-shadow: 0 8px 20px -6px rgba(234,56,42,.7)">Mais escolhido</span></sc-if>
 <div style="font-size: 18px; font-weight: 700">{{p.name}}</div>
 <div style="font-size: 13.5px; line-height: 1.5; opacity: 0.8; min-height: 40px">{{p.desc}}</div>
-<div style="display: flex; align-items: baseline; gap: 4px; margin-top: 8px; flex-wrap: wrap"><span style="font-size: 15px; font-weight: 700; opacity: 0.8">{{p.cur}}</span><span style="{{p.priceStyle}}">{{p.price}}</span><span style="font-size: 13px; opacity: 0.75">{{p.unit}}</span></div>
+<div style="display: flex; align-items: baseline; gap: 4px; margin-top: 8px; flex-wrap: wrap"><span style="font-size: 15px; font-weight: 700; opacity: 0.8">{{p.cur}}</span><span style="{{p.priceStyle}}">{{p.price}}</span><span style="font-size: 13px; opacity: 0.75">{{p.unit}}</span><sc-if value="{{p.was}}" hint-placeholder-val="{{ false }}"><s style="font-size: 13px; opacity: 0.6; margin-left: 6px">{{p.was}}</s></sc-if></div>
 <sc-if value="{{p.bonus}}" hint-placeholder-val="{{ false }}"><div style="{{p.bonusStyle}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>{{p.bonus}}</div></sc-if>
 <div class="gv-plan-total">{{p.billingDetail}}<sc-if value="{{p.saving}}"><span class="{{p.savingClass}}">{{p.saving}}</span></sc-if></div>
 <div style="font-size: 12px; opacity: 0.7; min-height: 18px">{{p.note}}</div>
@@ -623,7 +628,7 @@ a{color:#431b20}a:hover{color:#d63221}
 <div style="position: relative"><b style="font-size: 15px; font-weight: 700">Garantia de [X] dias</b><div style="font-size: 13px; line-height: 1.5; color: #cdbcb8; margin-top: 4px">Não gostou? Devolvemos o valor, sem burocracia.</div></div>
 </div>
 </div>
-<p style="margin: 20px 0 0; text-align: center; font-size: 13px; color: #66666e">Valores mensais por workspace. Acima do limite de leads atendidos pela IA, R$ 40 a cada 100 leads. As mensagens da API oficial do WhatsApp são cobradas pela Meta direto na conta da sua empresa.</p>
+<p style="margin: 20px 0 0; text-align: center; font-size: 13px; color: #66666e">Valores mensais por workspace, com o desconto do período já aplicado. Atendimento por IA e uso do WhatsApp inclusos na faixa de leads contratada. Acima de 2.500 leads por mês, sob consulta. Taxa de implementação à parte, sem desconto por período. As mensagens da API oficial do WhatsApp são cobradas pela Meta direto na conta da sua empresa.</p>
 </div>
 </section>
 
@@ -714,7 +719,7 @@ a{color:#431b20}a:hover{color:#d63221}
 class Component extends window.DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'pipeline', annual: false, billingMonths: 1, paused: false, faq: 0 };
+    this.state = { tab: 'pipeline', annual: false, billingMonths: 1, seats: 3, paused: false, faq: 0 };
   }
   componentDidMount() {
     var self = this;
@@ -912,12 +917,18 @@ class Component extends window.DCLogic {
 
     var billingMonths = this.state.billingMonths || 1;
     var billingPeriods = [1, 3, 6, 12];
-    var billingPrices = {
-      // mensal; 3, 6 e 12 meses com 5%, 10% e 20% de desconto (arredondado para baixo)
-      '449,00': {1:44900,3:42600,6:40400,12:35900},
-      '699,00': {1:69900,3:66400,6:62900,12:55900},
-      '1.299,00': {1:129900,3:123400,6:116900,12:103900}
+    // Clientes diretos: mensalidade (R$) por faixa de leads/mês e número de usuários.
+    // 3, 6 e 12 meses com 10%, 15% e 20% de desconto sobre a mensalidade.
+    var seats = this.state.seats || 3;
+    var seatChoices = [3, 6, 10];
+    var PRICES = {
+      500: {3: 990, 6: 1100, 10: 1240},
+      1000: {3: 1290, 6: 1400, 10: 1540},
+      1500: {3: 1590, 6: 1700, 10: 1840},
+      2500: {3: 2290, 6: 2400, 10: 2540}
     };
+    var DISCOUNT = {1: 0, 3: 10, 6: 15, 12: 20};
+    function priceCents(leads, months) { return Math.round(PRICES[leads][seats] * (100 - DISCOUNT[months])); }
     function money(cents) { return (cents / 100).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}); }
     function chooseBilling(months, focusTab) {
       self.previousBillingMonths = self.state.billingMonths || 1;
@@ -927,7 +938,7 @@ class Component extends window.DCLogic {
     var billingOptions = billingPeriods.map(function(months,index) {
       return {
         id:'gv-billing-' + months, label:months === 1 ? 'Mensal' : months + ' meses',
-        badge:months === 1 ? 'Cobrança mensal' : months === 12 ? 'Melhor valor' : months === 6 ? 'Mais economia' : 'Mais vantagens',
+        badge:months === 1 ? 'Cobrança mensal' : DISCOUNT[months] + '% off',
         selected:billingMonths === months ? 'true' : 'false', tabIndex:billingMonths === months ? '0' : '-1',
         pick:function(){chooseBilling(months,false);},
         keydown:function(event){
@@ -945,10 +956,14 @@ class Component extends window.DCLogic {
     var cardBase = 'position: relative; border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box;';
     var light = cardBase + ' background: #ffffff; border: 1px solid #ebe3e3; color: #231c20';
     var dark = cardBase + ' background: radial-gradient(320px 220px at 100% 0%, rgba(234,56,42,.45), transparent 70%), #120a0c; border: 1px solid rgba(255,138,120,.55); color: #ffffff; box-shadow: 0 30px 70px -24px rgba(234,56,42,.55)';
-    function plan(name, desc, priceStr, users, rows, popular, bonus) {
-      var custom = !priceStr;
-      var baseCents = custom ? 0 : billingPrices[priceStr][1];
-      var selectedCents = custom ? 0 : billingPrices[priceStr][billingMonths];
+    var seatOptions = seatChoices.map(function (n) {
+      return { label: n + ' usuários', pressed: seats === n ? 'true' : 'false', pick: function () { self.previousBillingMonths = billingMonths; self.setState({ seats: n }); } };
+    });
+    function plan(name, desc, leads, popular, bonus) {
+      var custom = false, users = 'Até ' + seats + ' usuários';
+      var rows = [['Até ' + seats + ' usuários'], ['Até ' + leads.toLocaleString('pt-BR') + ' leads por mês'], ['Agente SDR com IA no WhatsApp'], ['Todos os recursos do CRM'], ['Automações, relatórios e atribuição']];
+      var baseCents = priceCents(leads, 1);
+      var selectedCents = priceCents(leads, billingMonths);
       var savingCents = (baseCents - selectedCents) * billingMonths;
       var offColor = popular ? '#8a7470' : '#a1a1aa';
       var items = rows.map(function (r) {
@@ -965,6 +980,7 @@ class Component extends window.DCLogic {
         ctaConfig: custom ? 'salesUrl' : 'signupUrl',
         priceStyle: 'font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1.15; font-size: ' + (custom ? '28px' : '38px'),
         unit: custom ? '' : '/mês',
+        was: billingMonths > 1 ? 'R$ ' + money(baseCents) : '',
         note: users,
         bonus: bonus || '',
         bonusStyle: 'display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 8px; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; line-height: 1.35;' + (popular ? ' background: rgba(255,181,166,.14); color: #ffd2c8; border: 1px solid rgba(255,181,166,.35)' : ' background: #ffe9e4; color: #b9281a; border: 1px solid #ffc9bd'),
@@ -976,10 +992,10 @@ class Component extends window.DCLogic {
       };
     }
     var plans = [
-      plan('Essencial', 'Para equipes pequenas que querem sair da planilha.', '449,00', 'Até 3 usuários', [['Até 3 acessos'], ['6.000 leads no pipeline'], ['Todos os recursos do CRM'], ['Automações, relatórios e atribuição'], ['Agente SDR com IA', false]], false, ''),
-      plan('Crescimento', 'Para equipes em expansão que querem IA no atendimento.', '699,00', 'Até 6 usuários', [['Até 6 acessos'], ['12.000 leads no pipeline'], ['Todos os recursos do CRM'], ['Automações, relatórios e atribuição'], ['Agente SDR com IA: até 1.000 leads/mês']], false, ''),
-      plan('Performance', 'Para operações que vivem de WhatsApp e escala.', '1.299,00', 'Até 10 usuários', [['Até 10 acessos'], ['25.000 leads no pipeline'], ['Todos os recursos do CRM'], ['Automações, relatórios e atribuição'], ['Agente SDR com IA: até 2.500 leads/mês']], true, ''),
-      plan('Empresarial', 'Para grandes equipes e regras próprias.', '', 'Mais de 10 usuários', [['Acessos sob medida'], ['Leads sob medida'], ['Tudo do Performance'], ['API e webhooks dedicados'], ['Gerente de sucesso'], ['SLA de suporte contratual']], false, '')
+      plan('Essencial', 'Para equipes que estão começando a atender com IA.', 500, false, ''),
+      plan('Crescimento', 'Para equipes em expansão no WhatsApp.', 1000, false, ''),
+      plan('Performance', 'Para operações que vivem de WhatsApp e escala.', 1500, true, ''),
+      plan('Empresarial', 'Para grandes volumes de leads todos os meses.', 2500, false, '')
     ];
     var allPlans = ['Inbox de WhatsApp', 'Contatos, empresas e tarefas', 'App no celular', 'Suporte em português', 'Migração assistida', 'Dados protegidos (LGPD)'];
 
@@ -1026,7 +1042,7 @@ class Component extends window.DCLogic {
       flow: flow, flowShort: flowShort, kpis: kpis, bars: bars, funnel: funnel, sources: sources,
       marquee: marquee, aiPoints: aiPoints, steps: steps, plans: plans,
       allPlans: allPlans, pains: pains, gains: gains, faq: faq,
-      billingMonths:billingMonths, billingOptions:billingOptions,
+      billingMonths:billingMonths, billingOptions:billingOptions, seatOptions:seatOptions, pricingKey:billingMonths + '-' + seats,
       billingIndicator:'--billing-from:' + (billingPeriods.indexOf(self.previousBillingMonths || billingMonths)*100) + '%;--billing-to:' + (billingPeriods.indexOf(billingMonths)*100) + '%;transform:translateX(' + (billingPeriods.indexOf(billingMonths)*100) + '%)',
       billingPanelLabel:billingMonths === 1 ? 'Planos mensais' : 'Planos de ' + billingMonths + ' meses',
       billingCaption:billingMonths === 1 ? 'Escolha um período maior e veja sua economia.' : 'Valores mensais equivalentes para ' + billingMonths + ' meses. Consulte as condições de pagamento com vendas.',
@@ -1128,7 +1144,7 @@ class Component extends window.DCLogic {
     var vals = comp.renderVals();
     registering = false;
     for (var i = 0; i < registry.length; i++) {
-      if (registry[i].tpl.hasAttribute('data-pricing-period') && registry[i].el.getAttribute('data-pricing-period') === String(vals.billingMonths)) continue;
+      if (registry[i].tpl.hasAttribute('data-pricing-period') && registry[i].el.getAttribute('data-pricing-period') === String(vals.pricingKey)) continue;
       var out = [];
       renderNode(registry[i].tpl, vals, out);
       registry[i].el.replaceWith(out[0]);
