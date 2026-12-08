@@ -1,7 +1,9 @@
 /* Gere Vendas: fonte única de preços e configurador da seção de preços.
    Usado pela LP principal (/) e pela página de parceiros (/parceiros/v4).
    Os preços-base são mensais (R$, sem desconto). O desconto do período é
-   calculado aqui; planos sob consulta não têm preço nem cálculo. */
+   calculado aqui; planos sob consulta não têm preço nem cálculo.
+   A LP principal mostra só a contratação direta; o seletor de tipo
+   (direta/V4) aparece apenas quando a página passa mostrarTipo: true. */
 (function () {
   'use strict';
 
@@ -31,8 +33,8 @@
   };
 
   var PRODUTOS = [
-    { id: 'crm', label: 'Só CRM', sub: 'Funil, inbox e relatórios' },
-    { id: 'sdra', label: 'CRM + SDRA', sub: 'Com agente SDR de IA' }
+    { id: 'crm', label: 'Só CRM', sub: 'Funil, inbox e relatórios', nome: 'Só CRM' },
+    { id: 'sdra', label: 'CRM + SDRA', sub: 'Com agente SDR de IA', nome: 'CRM + SDRA' }
   ];
   var TIPOS = [
     { id: 'direta', label: 'Contratação direta' },
@@ -45,11 +47,13 @@
     { id: 12, label: 'Anual', sub: 'Economize 20%', nome: 'anual', destaque: 'Maior economia' }
   ];
   var EQUIPES = [
-    { id: 3, label: 'Até 3 usuários', plano: 'Essencial' },
-    { id: 6, label: 'Até 6 usuários', plano: 'Crescimento' },
-    { id: 10, label: 'Até 10 usuários', plano: 'Equipe' },
-    { id: 'empresarial', label: 'Empresarial', sub: 'Sob consulta', plano: 'Empresarial' }
+    { id: 3, label: 'Até 3 usuários', plano: 'Essencial', resumo: 'Até 3 usuários' },
+    { id: 6, label: 'Até 6 usuários', plano: 'Crescimento', resumo: 'Até 6 usuários' },
+    { id: 10, label: 'Até 10 usuários', plano: 'Equipe', resumo: 'Até 10 usuários' },
+    { id: 'empresarial', label: '11 ou mais', sub: 'Sob consulta', plano: 'Empresarial', resumo: '11 usuários ou mais' }
   ];
+  // Como o contrato com compromisso é cobrado. Validar com o comercial antes de publicar.
+  var COBRANCA = 'Mensal, durante o contrato';
   var LEADS = [
     { id: 500, label: 'Até 500' },
     { id: 1000, label: 'Até 1.000' },
@@ -84,6 +88,10 @@
     for (var i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i];
     return null;
   }
+  function linkWhatsApp(base, texto) {
+    if (!base) return '#';
+    return base + (base.indexOf('?') === -1 ? '?' : '&') + 'text=' + encodeURIComponent(texto);
+  }
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
   }
@@ -115,7 +123,7 @@
     var pref = 'gvp' + (++contador);
     var estado = {
       produto: opcoes.produto || 'crm',
-      tipo: opcoes.tipo === 'v4' ? 'v4' : 'direta',
+      tipo: opcoes.mostrarTipo && opcoes.tipo === 'v4' ? 'v4' : 'direta',
       meses: opcoes.meses || 1,
       equipe: 3,
       leads: 500
@@ -125,10 +133,10 @@
     el.innerHTML =
       '<div class="gvp-controls">' +
       grupo(pref, 'produto', 'Produto', PRODUTOS, estado.produto, 2) +
-      grupo(pref, 'tipo', 'Tipo de contratação', TIPOS, estado.tipo, 2) +
-      grupo(pref, 'meses', 'Período de contratação', PERIODOS, estado.meses, 4) +
-      grupo(pref, 'equipe', 'Tamanho da equipe', EQUIPES, estado.equipe, 4) +
+      (opcoes.mostrarTipo ? grupo(pref, 'tipo', 'Tipo de contratação', TIPOS, estado.tipo, 2) : '') +
+      grupo(pref, 'equipe', 'Quantidade de usuários', EQUIPES, estado.equipe, 4) +
       grupo(pref, 'leads', 'Leads atendidos por mês', LEADS, estado.leads, 5) +
+      grupo(pref, 'meses', 'Prazo do contrato', PERIODOS, estado.meses, 4) +
       '</div>' +
       '<div class="gvp-result" aria-live="polite" aria-atomic="true"></div>';
 
@@ -155,51 +163,90 @@
       if (radio) { radio.checked = true; estado.meses = 12; desenhar(); radio.focus(); }
     });
 
+    // A simulação em texto: usada no resumo e na mensagem do WhatsApp.
+    // Leads só entram quando o produto é CRM + SDRA.
+    function simulacao() {
+      var sdra = estado.produto === 'sdra';
+      var c = cotar(estado);
+      var leads = achar(LEADS, estado.leads);
+      return {
+        sdra: sdra,
+        c: c,
+        produto: achar(PRODUTOS, estado.produto),
+        equipe: achar(EQUIPES, estado.equipe),
+        periodo: achar(PERIODOS, estado.meses),
+        leadsTexto: !sdra ? null : (estado.leads === 'acima' ? 'Acima de 2.500 por mês' : leads.label + ' por mês'),
+        totalCentavos: c.sobConsulta ? null : c.centavos * estado.meses
+      };
+    }
+
+    function mensagem(s) {
+      var l = ['Olá! Simulei um plano no site do Gere Vendas e quero falar sobre ele:'];
+      l.push('• Produto: ' + s.produto.nome);
+      l.push('• Usuários: ' + s.equipe.resumo.toLowerCase());
+      if (s.sdra) l.push('• Leads atendidos: ' + s.leadsTexto.toLowerCase());
+      l.push('• Prazo: ' + s.periodo.nome);
+      if (s.c.sobConsulta) l.push('• Valor: sob consulta');
+      else {
+        l.push('• Valor mensal: ' + brl(s.c.centavos));
+        if (estado.meses > 1) l.push('• Total do contrato: ' + brl(s.totalCentavos) + ' em ' + estado.meses + ' meses');
+      }
+      return l.join('\n');
+    }
+
     function desenhar() {
       grupoLeads.hidden = estado.produto !== 'sdra';
-      var c = cotar(estado);
-      var produto = achar(PRODUTOS, estado.produto);
-      var equipe = achar(EQUIPES, estado.equipe);
-      var periodo = achar(PERIODOS, estado.meses);
-      var leads = achar(LEADS, estado.leads);
-      var sdra = estado.produto === 'sdra';
+      var s = simulacao();
+      var c = s.c;
       var v4 = estado.tipo === 'v4';
 
-      var resumo = [estado.equipe === 'empresarial' ? 'A partir de 11 usuários' : equipe.label];
-      if (sdra) resumo.push(estado.leads === 'acima' ? 'acima de 2.500 leads/mês' : leads.label.toLowerCase() + ' leads/mês');
-
-      var h = '<div class="gvp-head"><span class="gvp-eyebrow">' + produto.label + (v4 ? ' · Cliente V4' : '') + '</span>';
-      h += '<b class="gvp-plan">' + equipe.plano + '</b><span class="gvp-sum">' + esc(resumo.join(' · ')) + '</span></div>';
+      var h = '<div class="gvp-head"><span class="gvp-eyebrow">' + s.produto.label + (v4 ? ' · Cliente V4' : '') + '</span>';
+      h += '<b class="gvp-plan">' + s.equipe.plano + '</b></div>';
 
       if (c.sobConsulta) {
         h += '<div class="gvp-price gvp-price-custom"><span class="gvp-amount">Sob consulta</span></div>';
         h += '<p class="gvp-line">' + (estado.equipe === 'empresarial'
           ? 'Para equipes a partir de 11 usuários, montamos a proposta com você.'
           : 'Para mais de 2.500 leads atendidos por mês, montamos a proposta com você.') + '</p>';
-        h += '<a class="gvp-cta" href="' + esc(urls.vendas || '#') + '"' + (/^https?:/.test(urls.vendas || '') ? ' target="_blank" rel="noopener"' : '') + '>Falar com o comercial ' + SETA + '</a>';
       } else {
         h += '<div class="gvp-price">';
         if (c.desconto > 0) h += '<span class="gvp-was"><s aria-label="De ' + brl(c.baseCentavos) + ' por mês">' + brl(c.baseCentavos) + '</s><em class="gvp-save">Economize ' + c.desconto + '%</em></span>';
         h += '<span class="gvp-now"><span class="gvp-cur">R$</span><span class="gvp-amount">' + valor(c.centavos) + '</span><span class="gvp-unit">/mês</span></span></div>';
         h += '<p class="gvp-line">' + (c.desconto > 0
-          ? 'Mensalidade na contratação ' + periodo.nome + '. Você economiza ' + brl(c.economiaMes) + ' por mês.'
-          : 'Mensalidade sem desconto.') + '</p>';
+          ? 'Valor mensal no contrato ' + s.periodo.nome + '. Você economiza ' + brl(c.economiaMes) + ' por mês.'
+          : 'Valor mensal, sem compromisso de prazo.') + '</p>';
         if (estado.meses !== 12) {
           var anual = cotar({ produto: estado.produto, tipo: estado.tipo, meses: 12, equipe: estado.equipe, leads: estado.leads });
-          h += '<button type="button" class="gvp-nudge" data-ir-anual>No plano anual: <b>' + brl(anual.centavos) + '/mês</b>, 20% de economia</button>';
+          h += '<button type="button" class="gvp-nudge" data-ir-anual>No contrato anual: <b>' + brl(anual.centavos) + '/mês</b>, 20% de economia</button>';
         }
-        var href = v4 ? (urls.v4 || '#') : (urls.comecar || '#');
-        h += '<a class="gvp-cta" href="' + esc(href) + '"' + (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + (v4 ? 'Ativar condição V4' : 'Começar grátis') + ' ' + SETA + '</a>';
+      }
+
+      var linhas = [['Produto', s.produto.nome], ['Usuários', s.equipe.resumo]];
+      if (s.sdra) linhas.push(['Leads atendidos', s.leadsTexto]);
+      linhas.push(['Valor mensal', c.sobConsulta ? 'Sob consulta' : brl(c.centavos)]);
+      linhas.push(['Prazo', s.periodo.label]);
+      if (!c.sobConsulta && estado.meses > 1) {
+        linhas.push(['Total do contrato', brl(s.totalCentavos)]);
+        linhas.push(['Cobrança', COBRANCA]);
+      }
+      h += '<dl class="gvp-summary">';
+      for (var j = 0; j < linhas.length; j++) h += '<div><dt>' + linhas[j][0] + '</dt><dd>' + esc(linhas[j][1]) + '</dd></div>';
+      h += '</dl>';
+
+      if (v4) {
+        var hrefV4 = urls.v4 || '#';
+        h += '<a class="gvp-cta" href="' + esc(hrefV4) + '"' + (/^https?:/.test(hrefV4) ? ' target="_blank" rel="noopener"' : '') + '>Ativar condição V4 ' + SETA + '</a>';
+      } else {
+        h += '<a class="gvp-cta" data-falar-plano href="' + esc(linkWhatsApp(urls.whatsapp, mensagem(s))) + '" target="_blank" rel="noopener">Falar sobre este plano ' + SETA + '</a>';
       }
 
       var itens = [];
-      itens.push(estado.equipe === 'empresarial' ? 'Usuários sob medida' : equipe.label);
       itens.push('Todos os recursos do CRM');
       itens.push('Inbox de WhatsApp, funil e tarefas');
       itens.push('Automações, relatórios e atribuição');
-      if (sdra) {
-        itens.push(estado.leads === 'acima' ? 'Agente SDR com IA no volume que você precisa' : 'Agente SDR com IA: ' + leads.label.toLowerCase() + ' leads atendidos/mês');
-        itens.push('Atendimento por IA e uso do WhatsApp inclusos na faixa');
+      if (s.sdra) {
+        itens.push(estado.leads === 'acima' ? 'Agente SDR com IA no volume que você precisa' : 'Agente SDR com IA: ' + achar(LEADS, estado.leads).label.toLowerCase() + ' leads atendidos/mês');
+        itens.push('Atendimento da IA incluso na faixa de leads');
       }
       h += '<ul class="gvp-list">';
       for (var i = 0; i < itens.length; i++) h += '<li>' + CHECK + '<span>' + esc(itens[i]) + '</span></li>';
