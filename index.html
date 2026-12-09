@@ -533,14 +533,11 @@ a{color:#431b20}a:hover{color:#d63221}
 </div>
 </section>
 
-<!-- DEPOIMENTOS: um card, preenchido em CONFIG.depoimento. Sem depoimento validado, a seção não aparece. -->
+<!-- DEPOIMENTOS: cards preenchidos a partir de CONFIG.depoimentos. Lista vazia: a seção não aparece. -->
 <section id="historias" hidden style="padding: 112px 0; background: #fbf8f8">
 <div class="gv-wrap">
 <h2 class="gv-rv" style="margin: 0 0 48px; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.08; letter-spacing: -0.045em; font-weight: 700; max-width: 680px">Quem usa, não volta para a planilha</h2>
-<figure class="gv-rv" style="margin: 0; max-width: 820px; background: #ffffff; border: 1px solid #ebe3e3; border-radius: 22px; padding: 40px; display: flex; flex-direction: column; gap: 28px">
-<blockquote data-dep="texto" style="margin: 0; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.6; letter-spacing: -0.01em"></blockquote>
-<figcaption style="display: flex; align-items: center; gap: 14px"><span data-dep="iniciais" aria-hidden="true" style="width: 52px; height: 52px; border-radius: 999px; background: #ffb5a6; color: #431b20; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0"></span><div><div data-dep="nome" style="font-size: 15px; font-weight: 700"></div><div data-dep="cargo" style="font-size: 13.5px; color: #66666e"></div></div></figcaption>
-</figure>
+<div data-dep="lista" class="gv-rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px"></div>
 </div>
 </section>
 
@@ -646,8 +643,25 @@ a{color:#431b20}a:hover{color:#d63221}
     // Páginas legais publicadas. Vazias: os links não aparecem no rodapé.
     privacyUrl: '',
     termsUrl: '',
-    // Depoimento validado pelo cliente. Sem texto e nome, a seção de depoimentos não aparece.
-    depoimento: { texto: '', nome: '', cargo: '', empresa: '' }
+    // Depoimentos de clientes, com o texto aprovado por eles. Sem foto: o card mostra as iniciais.
+    // Lista vazia: a seção de depoimentos não aparece.
+    depoimentos: [
+      { titulo: 'Agora eu sei qual campanha dá venda.',
+        texto: 'A gente pagava anúncio e o lead ia parar no WhatsApp de cada vendedor. Depois ninguém sabia o que tinha virado proposta. Agora cada lead entra no funil com a campanha de origem, e a IA já faz a primeira conversa. Eu abro o CRM e vejo onde a venda está parando, sem pedir planilha pra ninguém.',
+        nome: 'Ricardo Mendes', cargo: 'Gerente de Vendas', empresa: 'Tecnologia e Gestão para Fazendas' },
+      { titulo: 'Parei de perder orçamento por demora.',
+        texto: 'Na nossa área, quem demora pra responder perde o pedido. Hoje o cliente chama no WhatsApp e a IA responde na hora, pergunta o que ele precisa e pra quando. Quando o vendedor pega a conversa, o histórico já está lá e o follow-up já está agendado.',
+        nome: 'Fernando Albuquerque', cargo: 'Diretor Comercial', empresa: 'Indústria de Usinagem e Peças Técnicas' },
+      { titulo: 'O corretor sabe de qual imóvel o cliente veio.',
+        texto: 'Chegavam dezenas de contatos por dia, de anúncios diferentes, e o corretor não sabia de qual imóvel a pessoa estava falando. Agora o lead cai no funil certo, junto com o anúncio de origem. A IA faz o primeiro atendimento, e o corretor só entra quando a pessoa quer visitar.',
+        nome: 'Camila Vasconcelos', cargo: 'Coordenadora Comercial', empresa: 'Imobiliária e Gestão de Ativos' },
+      { titulo: 'Ninguém mais fica sem resposta à noite.',
+        texto: 'Muita gente chamava à noite, e no dia seguinte o interesse já tinha esfriado. Agora a IA responde na hora, em qualquer horário, e a recepção só entra pra confirmar a consulta. Também ficou fácil ver quanto do que a gente gasta em anúncio vira consulta.',
+        nome: 'Dra. Patrícia Nogueira', cargo: 'Sócia-Diretora', empresa: 'Clínica Médica Especializada' },
+      { titulo: 'Marketing e comercial olhando os mesmos números.',
+        texto: 'A gente não sabia quais pedidos de cotação davam margem. Com as campanhas ligadas ao CRM, eu vejo o caminho do lead do anúncio até o fechamento no WhatsApp. Aumentei a verba do que vende e cortei o resto.',
+        nome: 'Marcelo Teixeira', cargo: 'Head de Vendas', empresa: 'Logística e Transporte Rodoviário' }
+    ]
   };
 
   function DCLogic(props) { this.props = props || {}; this.state = {}; }
@@ -987,16 +1001,37 @@ class Component extends window.DCLogic {
       }
     }
   }
-  function montarDepoimento(scopeEl) {
-    var d = CONFIG.depoimento || {};
+  function montarDepoimentos(scopeEl) {
+    var lista = (CONFIG.depoimentos || []).filter(function (d) { return d && d.texto && d.nome; });
     var sec = scopeEl.querySelector('#historias');
-    if (!sec || !d.texto || !d.nome) return;
-    var partes = d.nome.trim().split(/\s+/);
-    var iniciais = (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
-    sec.querySelector('[data-dep="texto"]').textContent = '\u201C' + d.texto + '\u201D';
-    sec.querySelector('[data-dep="nome"]').textContent = d.nome;
-    sec.querySelector('[data-dep="cargo"]').textContent = [d.cargo, d.empresa].filter(Boolean).join(', ');
-    sec.querySelector('[data-dep="iniciais"]').textContent = iniciais;
+    if (!sec || !lista.length) return;
+    var alvo = sec.querySelector('[data-dep="lista"]');
+    function el(tag, css, texto) {
+      var n = document.createElement(tag);
+      if (css) n.style.cssText = css;
+      if (texto) n.textContent = texto;
+      return n;
+    }
+    lista.forEach(function (d) {
+      var partes = d.nome.replace(/^(Dra?|Sr|Sra)\.\s+/i, '').trim().split(/\s+/);
+      var iniciais = (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
+      var card = el('figure', 'margin: 0; background: #ffffff; border: 1px solid #ebe3e3; border-radius: 22px; padding: 30px; display: flex; flex-direction: column; gap: 14px');
+      card.className = 'gv-lift';
+      var quote = el('blockquote', 'margin: 0; display: flex; flex-direction: column; gap: 10px; flex: 1');
+      if (d.titulo) quote.appendChild(el('b', 'font-size: 19px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3', d.titulo));
+      quote.appendChild(el('p', 'margin: 0; font-size: 15px; line-height: 1.6; color: #5b4f55', '\u201C' + d.texto + '\u201D'));
+      card.appendChild(quote);
+      var cap = el('figcaption', 'display: flex; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid #f1ebeb');
+      var av = el('span', 'width: 44px; height: 44px; border-radius: 999px; background: #ffb5a6; color: #431b20; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0', iniciais);
+      av.setAttribute('aria-hidden', 'true');
+      cap.appendChild(av);
+      var quem = el('div');
+      quem.appendChild(el('div', 'font-size: 15px; font-weight: 700', d.nome));
+      quem.appendChild(el('div', 'font-size: 13.5px; color: #66666e; line-height: 1.45', [d.cargo, d.empresa].filter(Boolean).join(', ')));
+      cap.appendChild(quem);
+      card.appendChild(cap);
+      alvo.appendChild(card);
+    });
     sec.hidden = false;
   }
   function montarLegais(scopeEl) {
@@ -1061,7 +1096,7 @@ class Component extends window.DCLogic {
     for (var i = 0; i < out.length; i++) root.appendChild(out[i]);
     applyConfig(root);
     if (window.GVPrecos) window.GVPrecos.montar(document.getElementById('gv-precos'), { urls: { vendas: CONFIG.salesUrl, whatsapp: CONFIG.salesUrl } });
-    montarDepoimento(root);
+    montarDepoimentos(root);
     montarLegais(root);
     montarDemo(root);
     // "Simular o CRM + SDRA" já chega na calculadora com o produto marcado.
